@@ -513,6 +513,7 @@
             <td class="py-3.5 px-4 whitespace-nowrap text-right space-x-1.5">
               <a href="https://wa.me/${a.no_wa_norm}" target="_blank" rel="noopener noreferrer" class="inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">WA</a>
               <button type="button" onclick="openApplicantDetail('${a.id}')" class="inline-flex px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold hover:bg-stone-800">Detail & Foto</button>
+              <button type="button" onclick="deleteApplicant('${a.id}')" class="inline-flex px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Hapus</button>
             </td>
           </tr>
         `;
@@ -593,6 +594,63 @@
         alert('Status pelamar diperbarui.');
       }
     });
+
+    window.deleteApplicant = async function(id) {
+      const app = allApplicants.find(x => x.id === id) || (currentDetailApplicant && currentDetailApplicant.id === id ? currentDetailApplicant : null);
+      if (!app) return;
+
+      const ok = confirm(`Hapus lamaran atas nama "${app.nama_lengkap}" beserta berkas fotonya? Tindakan ini tidak bisa dibatalkan.`);
+      if (!ok) return;
+
+      const filePaths = [
+        app.path_foto_wajah,
+        app.path_foto_identitas,
+        app.path_foto_ijazah,
+        app.path_foto_tambahan
+      ].map(p => (p || '').trim()).filter(Boolean);
+
+      if (filePaths.length > 0) {
+        const { error: storageErr } = await sb.storage
+          .from(STORAGE_BUCKET)
+          .remove(filePaths);
+        if (storageErr) {
+          console.warn('Peringatan saat menghapus berkas storage:', storageErr.message);
+        }
+      }
+
+      const { error: dbErr } = await sb
+        .from('lamaran')
+        .delete()
+        .eq('id', id);
+
+      if (dbErr) {
+        alert('Gagal menghapus lamaran: ' + dbErr.message);
+        return;
+      }
+
+      allApplicants = allApplicants.filter(x => x.id !== id);
+      if (currentDetailApplicant && currentDetailApplicant.id === id) {
+        currentDetailApplicant = null;
+        const modalEl = document.getElementById('detailModal');
+        if (modalEl) modalEl.classList.add('hidden');
+      }
+
+      renderApplicants();
+      alert('Lamaran dan berkas terkait berhasil dihapus.');
+    };
+
+    const btnSaveStatusEl = document.getElementById('btnSaveStatus');
+    if (btnSaveStatusEl && !document.getElementById('btnDeleteApplicantModal')) {
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.id = 'btnDeleteApplicantModal';
+      btnDel.textContent = 'Hapus Lamaran';
+      btnDel.className = 'px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition';
+      btnDel.addEventListener('click', () => {
+        if (currentDetailApplicant) deleteApplicant(currentDetailApplicant.id);
+      });
+      btnSaveStatusEl.parentElement.appendChild(btnDel);
+    }
 
     // Form Lowongan / Periode
     function fillJobForm(job) {
