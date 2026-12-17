@@ -454,12 +454,31 @@
       btn.disabled = true;
       btn.textContent = 'Memeriksa Sandi...';
 
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
-      btn.textContent = 'Masuk ke Dashboard';
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard';
 
-      if (error) {
-        errBox.textContent = 'Gagal masuk: ' + error.message;
+        if (error) {
+          errBox.textContent = 'Gagal masuk: ' + error.message;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        if (!data?.session) {
+          errBox.textContent = 'Login berhasil diproses, tetapi sesi browser tidak tersimpan. Pastikan izin penyimpanan (cookies/storage) browser aktif lalu coba lagi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('dashboardScreen').classList.remove('hidden');
+        document.getElementById('adminEmailLabel').textContent = data.session.user?.email || '';
+        await loadDashboardData();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard';
+        errBox.textContent = 'Terjadi kendala saat menghubungi server: ' + (err?.message || err);
         errBox.classList.remove('hidden');
       }
     });
@@ -755,7 +774,8 @@
           a.pengalaman_kerja || '',
           a.status_lamaran,
           `${sc.done}/${sc.total}`,
-          (vData.note || '').replace(/?
+          (vData.note || '').replace(/
+?
 /g, ' ')
         ].map(escCsv).join(',');
       });
