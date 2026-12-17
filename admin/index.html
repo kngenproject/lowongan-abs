@@ -145,11 +145,22 @@
               </select>
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 pt-1">
             <span id="filterSummary">Menampilkan 0 dari 0 pelamar</span>
-            <button type="button" id="btnResetFilters" class="text-xs font-bold text-stone-700 hover:text-stone-950 underline underline-offset-2">
-              Reset Filter
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnCopyWaSummary" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+                📋 Salin Ringkasan WA
+              </button>
+              <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-800 border border-stone-300 text-xs font-bold hover:bg-stone-200 transition">
+                ⬇️ Export CSV
+              </button>
+              <button type="button" id="btnPrintList" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-800 border border-stone-300 text-xs font-bold hover:bg-stone-200 transition">
+                🖨️ Cetak / PDF
+              </button>
+              <button type="button" id="btnResetFilters" class="px-2.5 py-1.5 text-xs font-bold text-stone-700 hover:text-stone-950 underline underline-offset-2">
+                Reset Filter
+              </button>
+            </div>
           </div>
         </div>
 
@@ -598,6 +609,7 @@
       const tbody = document.getElementById('pelamarTbody');
       const empty = document.getElementById('emptyPelamar');
 
+      window.__currentFilteredApplicants = filtered;
       const summaryEl = document.getElementById('filterSummary');
       if (summaryEl) summaryEl.textContent = `Menampilkan ${filtered.length} dari ${scoped.length} pelamar`;
 
@@ -666,7 +678,105 @@
       document.getElementById('dStatusSelect').value = app.status_lamaran;
 
       const vData = getVerificationData(app.id);
-      document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+  
+    function getActivePeriodLabel() {
+      const periodeId = document.getElementById('filterPeriode')?.value;
+      if (!periodeId) return 'Semua Periode Lowongan';
+      const job = allJobs.find(j => String(j.id) === String(periodeId));
+      return job ? `${job.judul_posisi} — ${job.nama_usaha}` : 'Periode Lowongan Terpilih';
+    }
+
+    function buildApplicantSummaryText(list) {
+      const periodeLabel = getActivePeriodLabel();
+      const lines = [
+        `*REKAP PELAMAR — ${periodeLabel}*`,
+        `Tanggal: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}`,
+        `Jumlah tampil: ${list.length} orang`,
+        ''
+      ];
+      list.forEach((a, idx) => {
+        const sc = getVerificationScore(a.id);
+        const vData = getVerificationData(a.id);
+        lines.push(`${idx + 1}. *${a.nama_lengkap}* (${a.usia_saat_daftar} th, ${a.jenis_kelamin})`);
+        lines.push(`   - WA: ${a.no_wa_asli} | Status: *${a.status_lamaran}*`);
+        lines.push(`   - Pendidikan: ${a.pendidikan_terakhir} (${a.nama_sekolah || '-'}, ${a.tahun_lulus || '-'})`);
+        if (a.penempatan_pilihan) lines.push(`   - Penempatan: ${a.penempatan_pilihan}`);
+        if (a.alamat_domisili) lines.push(`   - Domisili: ${a.alamat_domisili}`);
+        lines.push(`   - Verifikasi: ${sc.done}/${sc.total}`);
+        if (vData.note && vData.note.trim()) lines.push(`   - Catatan: ${vData.note.trim()}`);
+        lines.push('');
+      });
+      return lines.join('\n').trim();
+    }
+
+    document.getElementById('btnCopyWaSummary')?.addEventListener('click', async () => {
+      const list = window.__currentFilteredApplicants || [];
+      if (!list.length) return alert('Tidak ada data pelamar yang tampil untuk disalin.');
+      const text = buildApplicantSummaryText(list);
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Ringkasan daftar pelamar berhasil disalin ke clipboard. Silakan tempel di WhatsApp.');
+      } catch (_err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Ringkasan daftar pelamar berhasil disalin.');
+      }
+    });
+
+    document.getElementById('btnExportCsv')?.addEventListener('click', () => {
+      const list = window.__currentFilteredApplicants || [];
+      if (!list.length) return alert('Tidak ada data pelamar yang tampil untuk di-export.');
+      const headers = [
+        'No', 'Tanggal Daftar', 'Nama Lengkap', 'Usia', 'Jenis Kelamin',
+        'No WhatsApp', 'Penempatan Pilihan', 'Pendidikan Terakhir',
+        'Sekolah', 'Tahun Lulus', 'Alamat Domisili', 'Pengalaman Kerja',
+        'Status Lamaran', 'Skor Verifikasi', 'Catatan Verifikasi'
+      ];
+      const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const rows = list.map((a, i) => {
+        const sc = getVerificationScore(a.id);
+        const vData = getVerificationData(a.id);
+        return [
+          i + 1,
+          new Date(a.created_at).toLocaleString('id-ID'),
+          a.nama_lengkap,
+          a.usia_saat_daftar,
+          a.jenis_kelamin,
+          a.no_wa_asli,
+          a.penempatan_pilihan || '',
+          a.pendidikan_terakhir,
+          a.nama_sekolah || '',
+          a.tahun_lulus || '',
+          a.alamat_domisili || '',
+          a.pengalaman_kerja || '',
+          a.status_lamaran,
+          `${sc.done}/${sc.total}`,
+          (vData.note || '').replace(/?
+/g, ' ')
+        ].map(escCsv).join(',');
+      });
+      const csvContent = '﻿' + [headers.map(escCsv).join(','), ...rows].join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `rekap-pelamar-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnPrintList')?.addEventListener('click', () => {
+      window.print();
+    });
+
+    document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
         chk.checked = Boolean(vData.checks[chk.dataset.verif]);
       });
       const noteEl = document.getElementById('dVerifNote');
