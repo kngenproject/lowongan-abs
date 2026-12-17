@@ -657,7 +657,7 @@
           uploadedPaths[colName] = filePath;
         }
 
-        const { data: inserted, error: insErr } = await sb
+        const { error: insErr } = await sb
           .from('lamaran')
           .insert([{
             periode_id: activeJob.id,
@@ -678,9 +678,7 @@
             path_foto_ijazah: uploadedPaths.path_foto_ijazah || null,
             path_foto_tambahan: uploadedPaths.path_foto_tambahan || null,
             status_lamaran: 'Baru'
-          }])
-          .select('id, nama_lengkap, no_wa_asli, created_at')
-          .single();
+          }]);
 
         if (insErr) {
           // Bersihkan file jika gagal insert (misal karena nomor WA dobel di periode ini)
@@ -696,10 +694,10 @@
 
         document.getElementById('applicationForm').classList.add('hidden');
         document.getElementById('successCard').classList.remove('hidden');
-        document.getElementById('resNama').textContent = inserted.nama_lengkap;
-        document.getElementById('resWa').textContent = inserted.no_wa_asli;
+        document.getElementById('resNama').textContent = nama;
+        document.getElementById('resWa').textContent = waRaw;
         document.getElementById('resPosisi').textContent = `${activeJob.judul_posisi} — ${activeJob.nama_usaha}`;
-        document.getElementById('resWaktu').textContent = new Date(inserted.created_at).toLocaleString('id-ID', {
+        document.getElementById('resWaktu').textContent = new Date().toLocaleString('id-ID', {
           dateStyle: 'medium',
           timeStyle: 'short'
         });
