@@ -99,24 +99,57 @@
         </div>
 
         <!-- Filter & Pencarian Nama / No. HP -->
-        <div class="bg-white p-4 rounded-2xl border border-stone-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="lg:col-span-2">
-            <label for="searchPelamar" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Cari Nama atau Nomor HP</label>
-            <input id="searchPelamar" type="search" placeholder="Ketik nama atau nomor HP (misal: 0812, 62812, 812)..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="lg:col-span-2">
+              <label for="searchPelamar" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Cari Nama atau Nomor HP</label>
+              <input id="searchPelamar" type="search" placeholder="Ketik nama atau nomor HP (misal: 0812, 62812, 812)..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+            </div>
+            <div>
+              <label for="filterPeriode" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Periode Lowongan</label>
+              <select id="filterPeriode" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label for="filterStatus" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Status</label>
+              <select id="filterStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
+                <option value="">Semua Status</option>
+                <option value="Baru">Baru</option>
+                <option value="Dipanggil">Dipanggil</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label for="filterPeriode" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Periode Lowongan</label>
-            <select id="filterPeriode" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 border-t border-stone-100">
+            <div>
+              <label for="filterGender" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Jenis Kelamin</label>
+              <select id="filterGender" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white">
+                <option value="">Semua Gender</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterPenempatan" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Penempatan Pilihan</label>
+              <select id="filterPenempatan" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white">
+                <option value="">Semua Penempatan</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterVerifikasi" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Status Verifikasi</label>
+              <select id="filterVerifikasi" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white">
+                <option value="">Semua Verifikasi</option>
+                <option value="lengkap">Terverifikasi Lengkap (4/4)</option>
+                <option value="sebagian">Sebagian Dicek</option>
+                <option value="belum">Belum Diverifikasi</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label for="filterStatus" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Status</label>
-            <select id="filterStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
-              <option value="">Semua Status</option>
-              <option value="Baru">Baru</option>
-              <option value="Dipanggil">Dipanggil</option>
-              <option value="Diterima">Diterima</option>
-              <option value="Ditolak">Ditolak</option>
-            </select>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+            <span id="filterSummary">Menampilkan 0 dari 0 pelamar</span>
+            <button type="button" id="btnResetFilters" class="text-xs font-bold text-stone-700 hover:text-stone-950 underline underline-offset-2">
+              Reset Filter
+            </button>
           </div>
         </div>
 
@@ -333,6 +366,35 @@
         </button>
       </div>
 
+      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-600">Checklist Verifikasi Pelamar</h4>
+          <span id="dVerifBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700">0/4 Dicek</span>
+        </div>
+        <div class="space-y-2 text-xs text-stone-800">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="foto" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Foto wajah & berkas jelas, asli, dan sesuai</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="identitas" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Identitas (KTP/KK), usia & pendidikan sesuai syarat</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="profil" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Domisili & pengalaman kerja relevan</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="wa" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Nomor WhatsApp aktif & dapat dihubungi</span>
+          </label>
+        </div>
+        <div>
+          <label for="dVerifNote" class="block text-[11px] font-bold text-stone-500 mb-1">Catatan Verifikasi Internal</label>
+          <textarea id="dVerifNote" rows="2" placeholder="Tulis catatan verifikasi, jadwal interview, atau alasan catatan..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white focus:outline-none"></textarea>
+        </div>
+      </div>
+
       <div class="space-y-3">
         <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">Foto Berkas Pelamar</h4>
         <div id="dPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -452,14 +514,62 @@
       return allApplicants.filter(a => a.id !== applicant.id && a.no_wa_norm === applicant.no_wa_norm).length;
     }
 
+    function getVerificationData(id) {
+      if (!id) return { checks: {}, note: '' };
+      try {
+        const raw = localStorage.getItem('abs_verif_' + id);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          checks: parsed.checks && typeof parsed.checks === 'object' ? parsed.checks : {},
+          note: typeof parsed.note === 'string' ? parsed.note : ''
+        };
+      } catch (_e) {
+        return { checks: {}, note: '' };
+      }
+    }
+
+    function saveVerificationData(id, data) {
+      if (!id) return;
+      try {
+        localStorage.setItem('abs_verif_' + id, JSON.stringify(data));
+      } catch (_e) {}
+    }
+
+    function getVerificationScore(id) {
+      const { checks } = getVerificationData(id);
+      const keys = ['foto', 'identitas', 'profil', 'wa'];
+      const done = keys.filter(k => Boolean(checks[k])).length;
+      return { done, total: keys.length };
+    }
+
+    function syncPenempatanFilter(scopedList) {
+      const sel = document.getElementById('filterPenempatan');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const values = Array.from(new Set(
+        (scopedList || []).map(a => (a.penempatan_pilihan || '').trim()).filter(Boolean)
+      )).sort((a, b) => a.localeCompare(b, 'id'));
+      sel.innerHTML = '<option value="">Semua Penempatan</option>' + values.map(v =>
+        `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`
+      ).join('');
+      if (values.includes(prevVal)) sel.value = prevVal;
+      else sel.value = '';
+    }
+
     function renderApplicants() {
       const qRaw = document.getElementById('searchPelamar').value.trim().toLowerCase();
       const qDigits = normalizeDigits(qRaw);
       const qRawDigits = qRaw.replace(/\D/g, '');
       const periodeId = document.getElementById('filterPeriode').value;
       const statusVal = document.getElementById('filterStatus').value;
+      const genderVal = document.getElementById('filterGender')?.value || '';
+      const penempatanVal = document.getElementById('filterPenempatan')?.value || '';
+      const verifVal = document.getElementById('filterVerifikasi')?.value || '';
 
       const scoped = periodeId ? allApplicants.filter(a => a.periode_id === periodeId) : allApplicants;
+      syncPenempatanFilter(scoped);
+      const activePenempatan = document.getElementById('filterPenempatan')?.value || '';
+
       document.getElementById('statTotal').textContent = scoped.length;
       document.getElementById('statBaru').textContent = scoped.filter(a => a.status_lamaran === 'Baru').length;
       document.getElementById('statDipanggil').textContent = scoped.filter(a => a.status_lamaran === 'Dipanggil').length;
@@ -467,6 +577,14 @@
 
       const filtered = scoped.filter(a => {
         if (statusVal && a.status_lamaran !== statusVal) return false;
+        if (genderVal && a.jenis_kelamin !== genderVal) return false;
+        if (activePenempatan && (a.penempatan_pilihan || '').trim() !== activePenempatan) return false;
+        if (verifVal) {
+          const { done, total } = getVerificationScore(a.id);
+          if (verifVal === 'lengkap' && done < total) return false;
+          if (verifVal === 'sebagian' && (done === 0 || done >= total)) return false;
+          if (verifVal === 'belum' && done > 0) return false;
+        }
         if (!qRaw) return true;
         const matchName = (a.nama_lengkap || '').toLowerCase().includes(qRaw);
         const norm = a.no_wa_norm || '';
@@ -479,6 +597,9 @@
 
       const tbody = document.getElementById('pelamarTbody');
       const empty = document.getElementById('emptyPelamar');
+
+      const summaryEl = document.getElementById('filterSummary');
+      if (summaryEl) summaryEl.textContent = `Menampilkan ${filtered.length} dari ${scoped.length} pelamar`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = '';
@@ -508,8 +629,14 @@
               <div>${a.pendidikan_terakhir}</div>
               ${a.penempatan_pilihan ? `<div class="text-stone-500">${a.penempatan_pilihan}</div>` : ''}
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadgeClass(a.status_lamaran)}">${a.status_lamaran}</span>
+            <td class="py-3.5 px-4 whitespace-nowrap space-y-1">
+              <div><span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadgeClass(a.status_lamaran)}">${a.status_lamaran}</span></div>
+              ${(() => {
+                const sc = getVerificationScore(a.id);
+                if (sc.done === sc.total) return `<div class="text-[11px] font-bold text-emerald-700">✓ Terverifikasi ${sc.done}/${sc.total}</div>`;
+                if (sc.done > 0) return `<div class="text-[11px] font-semibold text-amber-700">Verifikasi ${sc.done}/${sc.total}</div>`;
+                return `<div class="text-[11px] text-stone-400">Belum dicek</div>`;
+              })()}
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap text-right space-x-1.5">
               <a href="https://wa.me/${a.no_wa_norm}" target="_blank" rel="noopener noreferrer" class="inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">WA</a>
@@ -537,6 +664,21 @@
       document.getElementById('dPengalaman').textContent = app.pengalaman_kerja || '-';
       document.getElementById('dWaLink').href = `https://wa.me/${app.no_wa_norm}`;
       document.getElementById('dStatusSelect').value = app.status_lamaran;
+
+      const vData = getVerificationData(app.id);
+      document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+        chk.checked = Boolean(vData.checks[chk.dataset.verif]);
+      });
+      const noteEl = document.getElementById('dVerifNote');
+      if (noteEl) noteEl.value = vData.note || '';
+      const badgeEl = document.getElementById('dVerifBadge');
+      const sc = getVerificationScore(app.id);
+      if (badgeEl) {
+        badgeEl.textContent = `${sc.done}/${sc.total} Dicek`;
+        badgeEl.className = sc.done === sc.total
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700';
+      }
 
       const prevList = allApplicants.filter(a => a.id !== app.id && a.no_wa_norm === app.no_wa_norm);
       const banner = document.getElementById('dRiwayatBanner');
@@ -742,10 +884,45 @@
       alertBox.classList.remove('hidden');
     });
 
-    ['searchPelamar', 'filterPeriode', 'filterStatus'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderApplicants);
-      document.getElementById(id).addEventListener('change', renderApplicants);
+    ['searchPelamar', 'filterPeriode', 'filterStatus', 'filterGender', 'filterPenempatan', 'filterVerifikasi'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', renderApplicants);
+      el.addEventListener('change', renderApplicants);
     });
+
+    document.getElementById('btnResetFilters')?.addEventListener('click', () => {
+      document.getElementById('searchPelamar').value = '';
+      document.getElementById('filterStatus').value = '';
+      if (document.getElementById('filterGender')) document.getElementById('filterGender').value = '';
+      if (document.getElementById('filterPenempatan')) document.getElementById('filterPenempatan').value = '';
+      if (document.getElementById('filterVerifikasi')) document.getElementById('filterVerifikasi').value = '';
+      renderApplicants();
+    });
+
+    const persistCurrentVerification = () => {
+      if (!currentDetailApplicant) return;
+      const checks = {};
+      document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+        checks[chk.dataset.verif] = chk.checked;
+      });
+      const note = document.getElementById('dVerifNote')?.value || '';
+      saveVerificationData(currentDetailApplicant.id, { checks, note });
+      const sc = getVerificationScore(currentDetailApplicant.id);
+      const badgeEl = document.getElementById('dVerifBadge');
+      if (badgeEl) {
+        badgeEl.textContent = `${sc.done}/${sc.total} Dicek`;
+        badgeEl.className = sc.done === sc.total
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700';
+      }
+      renderApplicants();
+    };
+
+    document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+      chk.addEventListener('change', persistCurrentVerification);
+    });
+    document.getElementById('dVerifNote')?.addEventListener('input', persistCurrentVerification);
 
     sb.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
