@@ -385,7 +385,7 @@
       btn.textContent = 'Masuk ke Dashboard';
 
       if (error) {
-        errBox.textContent = 'Email atau sandi tidak sesuai.';
+        errBox.textContent = 'Gagal masuk: ' + error.message;
         errBox.classList.remove('hidden');
       }
     });
