@@ -356,14 +356,46 @@
           </div>
           <div>
             <img id="prev_${slot.key}" alt="Preview ${slot.label}" class="hidden w-full h-36 object-cover rounded-xl mb-2.5 border border-stone-200 bg-white">
-            <label class="w-full inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-800 hover:bg-stone-100 cursor-pointer transition">
+            <label id="pickBtn_${slot.key}" class="w-full inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-800 hover:bg-stone-100 cursor-pointer transition">
               <span>📷 Pilih / Ambil Foto</span>
               <input type="file" accept="image/*" data-slot="${slot.key}" data-col="${slot.col}" ${isReq ? 'data-required="1"' : ''} class="hidden photo-input">
             </label>
+            <div id="photoActions_${slot.key}" class="hidden grid grid-cols-2 gap-2">
+              <button type="button" data-action="retake" data-slot="${slot.key}" class="w-full inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-800 hover:bg-stone-100 transition">
+                🔄 Ulangi
+              </button>
+              <button type="button" data-action="remove" data-slot="${slot.key}" class="w-full inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition">
+                🗑️ Hapus
+              </button>
+            </div>
           </div>
         `;
         grid.appendChild(card);
       });
+
+      const photoUrls = {};
+
+      const clearPhotoSlot = (key) => {
+        delete compressedFiles[key];
+        const inp = grid.querySelector(`.photo-input[data-slot="${key}"]`);
+        const metaEl = document.getElementById(`meta_${key}`);
+        const prevEl = document.getElementById(`prev_${key}`);
+        const pickEl = document.getElementById(`pickBtn_${key}`);
+        const actEl = document.getElementById(`photoActions_${key}`);
+
+        if (inp) inp.value = '';
+        if (photoUrls[key]) {
+          URL.revokeObjectURL(photoUrls[key]);
+          delete photoUrls[key];
+        }
+        if (prevEl) {
+          prevEl.removeAttribute('src');
+          prevEl.classList.add('hidden');
+        }
+        if (actEl) actEl.classList.add('hidden');
+        if (pickEl) pickEl.classList.remove('hidden');
+        if (metaEl) metaEl.textContent = 'Pilih foto dari galeri atau kamera';
+      };
 
       grid.querySelectorAll('.photo-input').forEach((input) => {
         input.addEventListener('change', async (e) => {
@@ -371,6 +403,8 @@
           const key = e.target.dataset.slot;
           const metaEl = document.getElementById(`meta_${key}`);
           const prevEl = document.getElementById(`prev_${key}`);
+          const pickEl = document.getElementById(`pickBtn_${key}`);
+          const actEl = document.getElementById(`photoActions_${key}`);
           if (!file) return;
 
           metaEl.textContent = 'Mengompres foto...';
@@ -379,11 +413,29 @@
             compressedFiles[key] = compressed;
             const kb = Math.round(compressed.size / 1024);
             metaEl.textContent = `Siap diunggah (±${kb} KB)`;
-            prevEl.src = URL.createObjectURL(compressed);
+            if (photoUrls[key]) URL.revokeObjectURL(photoUrls[key]);
+            const objUrl = URL.createObjectURL(compressed);
+            photoUrls[key] = objUrl;
+            prevEl.src = objUrl;
             prevEl.classList.remove('hidden');
+            if (pickEl) pickEl.classList.add('hidden');
+            if (actEl) actEl.classList.remove('hidden');
           } catch (err) {
-            metaEl.textContent = 'Gagal memproses foto, coba foto lain.';
-            delete compressedFiles[key];
+            clearPhotoSlot(key);
+            if (metaEl) metaEl.textContent = 'Gagal memproses foto, coba foto lain.';
+          }
+        });
+      });
+
+      grid.querySelectorAll('button[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          const key = btn.dataset.slot;
+          const inp = grid.querySelector(`.photo-input[data-slot="${key}"]`);
+          if (action === 'retake' && inp) {
+            inp.click();
+          } else if (action === 'remove') {
+            clearPhotoSlot(key);
           }
         });
       });
@@ -652,8 +704,12 @@
           timeStyle: 'short'
         });
       } catch (err) {
-        console.error(err);
-        showAlert('Terjadi kendala saat mengirim lamaran. Periksa koneksi internet Anda lalu coba lagi.');
+        console.error('Detail error kirim lamaran:', err);
+        const detail = err?.message || err?.error_description || err?.details || (typeof err === 'string' ? err : '');
+        const msg = detail
+          ? `Gagal mengirim lamaran: ${detail}`
+          : 'Terjadi kendala saat mengirim lamaran. Periksa koneksi internet Anda lalu coba lagi.';
+        showAlert(msg);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Kirim Lamaran Sekarang';
@@ -663,7 +719,9 @@
     document.getElementById('btnResetForm').addEventListener('click', () => {
       document.getElementById('applicationForm').reset();
       Object.keys(compressedFiles).forEach(k => delete compressedFiles[k]);
-      document.querySelectorAll('[id^="prev_"]').forEach(img => { img.src = ''; img.classList.add('hidden'); });
+      document.querySelectorAll('[id^="prev_"]').forEach(img => { img.removeAttribute('src'); img.classList.add('hidden'); });
+      document.querySelectorAll('[id^="photoActions_"]').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('[id^="pickBtn_"]').forEach(el => el.classList.remove('hidden'));
       document.querySelectorAll('[id^="meta_"]').forEach(m => { m.textContent = 'Pilih foto dari galeri atau kamera'; });
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('applicationForm').classList.remove('hidden');
