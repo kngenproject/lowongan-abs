@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Formulir Lamaran Kerja</title>
+  <title>Form Lowongan Toko Buah ABS Kepanjen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
   </script>
   <style>
     :root { --accent: #15803d; --accent-soft: #dcfce7; }
-    body { background-color: #f4f7f5; color: #1f2937; }
+    body { background-color: #f2f7f4; color: #1f2937; }
     .accent-bg { background-color: var(--accent); }
     .accent-text { color: var(--accent); }
     .accent-border { border-color: var(--accent); }
@@ -37,7 +37,7 @@
           ABS
         </div>
         <div class="min-w-0">
-          <p id="headerUsaha" class="text-sm sm:text-base font-bold text-stone-900 truncate">Memuat Lowongan...</p>
+          <p id="headerUsaha" class="text-sm sm:text-base font-bold text-stone-900 truncate">Form Lowongan Toko Buah ABS Kepanjen</p>
           <p id="headerPosisi" class="text-xs text-stone-500 truncate">Portal Lamaran Kerja</p>
         </div>
       </div>
@@ -72,23 +72,21 @@
 
       <!-- Info Lowongan Kompak / Sampingan (Bisa Dilipat) -->
       <details class="group bg-white rounded-2xl border border-emerald-900/10 shadow-xs overflow-hidden">
-        <summary class="list-none cursor-pointer px-3.5 py-3 flex items-center justify-between gap-2.5 hover:bg-emerald-50/40 transition">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide accent-soft accent-text shrink-0">
-                Lowongan
-              </span>
-              <h1 id="infoJudul" class="text-sm sm:text-base font-bold text-stone-900 leading-snug break-words">-</h1>
-            </div>
-            <p id="infoDeskripsi" class="text-[11px] sm:text-xs text-stone-500 mt-0.5 leading-relaxed break-words">-</p>
-            <div id="infoChips" class="flex flex-wrap gap-1 mt-1.5"></div>
+                <summary class="list-none cursor-pointer px-4 py-3 flex items-center justify-between gap-3 hover:bg-emerald-50/60 transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide accent-soft accent-text shrink-0">
+              Info
+            </span>
+            <h1 id="infoJudul" class="text-sm sm:text-base font-bold text-stone-900 leading-snug">-</h1>
           </div>
-          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-stone-100 text-stone-700 group-open:bg-emerald-100 group-open:text-emerald-800 shrink-0">
+          <span class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70 group-open:bg-emerald-700 group-open:text-white shrink-0 transition">
             Detail ▾
           </span>
         </summary>
 
-        <div class="px-3.5 sm:px-4 pb-4 pt-2.5 border-t border-stone-100 space-y-3 text-xs sm:text-sm">
+        <div class="px-4 pb-4 pt-3 border-t border-stone-100 space-y-3 text-xs sm:text-sm">
+          <p id="infoDeskripsi" class="text-stone-600 leading-relaxed">-</p>
+          <div id="infoChips" class="flex flex-wrap gap-1.5"></div>
           <div>
             <h2 class="font-bold text-stone-900 mb-1.5">Ketentuan & Kriteria</h2>
             <ul id="infoKetentuan" class="space-y-1 text-stone-700 list-disc pl-5"></ul>
@@ -147,24 +145,24 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label for="nama_lengkap" class="block text-sm font-semibold text-stone-800 mb-1.5">Nama Lengkap <span class="text-rose-600">*</span></label>
-              <input id="nama_lengkap" name="nama_lengkap" type="text" required placeholder="Contoh: Siti Aminah" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600">
+              <input id="nama_lengkap" name="nama_lengkap" type="text" required placeholder="Contoh: Siti Aminah" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700">
             </div>
 
             <div>
               <label for="no_wa" class="block text-sm font-semibold text-stone-800 mb-1.5">Nomor WhatsApp <span class="text-rose-600">*</span></label>
-              <input id="no_wa" name="no_wa" type="tel" required placeholder="0812xxxxxxxx" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600">
+              <input id="no_wa" name="no_wa" type="tel" required placeholder="0812xxxxxxxx" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700">
               <p class="text-[11px] text-stone-500 mt-1">1 nomor WA hanya bisa melamar 1x per periode lowongan.</p>
             </div>
 
             <div>
               <label for="tanggal_lahir" class="block text-sm font-semibold text-stone-800 mb-1.5">Tanggal Lahir <span class="text-rose-600">*</span></label>
-              <input id="tanggal_lahir" name="tanggal_lahir" type="date" required class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600">
+              <input id="tanggal_lahir" name="tanggal_lahir" type="date" required class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700">
               <p id="usiaHint" class="text-[11px] text-stone-500 mt-1"></p>
             </div>
 
             <div id="genderFieldWrap">
               <label for="jenis_kelamin" class="block text-sm font-semibold text-stone-800 mb-1.5">Jenis Kelamin <span class="text-rose-600">*</span></label>
-              <select id="jenis_kelamin" name="jenis_kelamin" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600">
+              <select id="jenis_kelamin" name="jenis_kelamin" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700">
                 <option value="Perempuan">Perempuan</option>
                 <option value="Laki-laki">Laki-laki</option>
               </select>
@@ -172,12 +170,12 @@
 
             <div id="penempatanFieldWrap">
               <label for="penempatan_pilihan" class="block text-sm font-semibold text-stone-800 mb-1.5">Pilihan Penempatan <span class="text-rose-600">*</span></label>
-              <select id="penempatan_pilihan" name="penempatan_pilihan" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"></select>
+              <select id="penempatan_pilihan" name="penempatan_pilihan" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700"></select>
             </div>
 
             <div class="sm:col-span-2">
               <label for="alamat_domisili" class="block text-sm font-semibold text-stone-800 mb-1.5">Alamat Domisili Lengkap <span class="text-rose-600">*</span></label>
-              <textarea id="alamat_domisili" name="alamat_domisili" rows="2" required placeholder="Desa / Kelurahan, Kecamatan, Kota/Kabupaten" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"></textarea>
+              <textarea id="alamat_domisili" name="alamat_domisili" rows="2" required placeholder="Desa / Kelurahan, Kecamatan, Kota/Kabupaten" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700"></textarea>
             </div>
           </div>
 
@@ -193,7 +191,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label for="pendidikan_terakhir" class="block text-sm font-semibold text-stone-800 mb-1.5">Pendidikan Terakhir <span class="text-rose-600">*</span></label>
-                <select id="pendidikan_terakhir" name="pendidikan_terakhir" required class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600">
+                <select id="pendidikan_terakhir" name="pendidikan_terakhir" required class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700">
                   <option value="">Pilih jenjang</option>
                   <option value="SD / Sederajat">SD / Sederajat</option>
                   <option value="SMP / Sederajat">SMP / Sederajat</option>
@@ -205,18 +203,18 @@
 
               <div>
                 <label for="nama_sekolah" class="block text-sm font-semibold text-stone-800 mb-1.5">Nama Sekolah / Kampus <span class="text-rose-600">*</span></label>
-                <input id="nama_sekolah" name="nama_sekolah" type="text" required placeholder="Contoh: SMK Negeri 1..." class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600">
+                <input id="nama_sekolah" name="nama_sekolah" type="text" required placeholder="Contoh: SMK Negeri 1..." class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700">
               </div>
 
               <div>
                 <label for="tahun_lulus" class="block text-sm font-semibold text-stone-800 mb-1.5">Tahun Lulus <span class="text-rose-600">*</span></label>
-                <input id="tahun_lulus" name="tahun_lulus" type="text" required placeholder="Contoh: 2024" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600">
+                <input id="tahun_lulus" name="tahun_lulus" type="text" required placeholder="Contoh: 2024" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700">
               </div>
             </div>
 
             <div>
               <label id="labelPengalaman" for="pengalaman_kerja" class="block text-sm font-semibold text-stone-800 mb-1.5">Pengalaman Kerja (Bila Ada)</label>
-              <textarea id="pengalaman_kerja" name="pengalaman_kerja" rows="2" placeholder="Ceritakan singkat pengalaman kerja atau keahlian Anda (boleh dikosongkan jika belum ada)" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"></textarea>
+              <textarea id="pengalaman_kerja" name="pengalaman_kerja" rows="2" placeholder="Ceritakan singkat pengalaman kerja atau keahlian Anda (boleh dikosongkan jika belum ada)" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700"></textarea>
             </div>
           </div>
 
@@ -236,7 +234,7 @@
           <!-- Konfirmasi -->
           <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
             <label class="flex items-start gap-3 cursor-pointer">
-              <input id="setujuKetentuan" type="checkbox" required class="mt-1 w-4 h-4 rounded accent-amber-600">
+              <input id="setujuKetentuan" type="checkbox" required class="mt-1 w-4 h-4 rounded accent-emerald-700">
               <span class="text-xs sm:text-sm text-stone-700 leading-relaxed">
                 Saya menyatakan data dan foto yang dikirimkan benar, bersedia mengikuti ketentuan & jam kerja yang berlaku, serta siap dihubungi melalui WhatsApp. <span class="text-rose-600">*</span>
               </span>
@@ -297,7 +295,7 @@
     }
 
     function applyAccent(hex) {
-      const color = /^#[0-9a-fA-F]{6}$/.test(hex || '') ? hex : '#d97706';
+      const color = (/^#[0-9a-fA-F]{6}$/.test(hex || '') && hex.toLowerCase() !== '#d97706') ? hex : '#15803d';
       document.documentElement.style.setProperty('--accent', color);
       document.documentElement.style.setProperty('--accent-soft', color + '1a');
     }
@@ -393,7 +391,7 @@
     function renderJob(job) {
       activeJob = job;
       applyAccent(job.warna_aksen);
-      document.title = `${job.judul_posisi} — ${job.nama_usaha}`;
+      document.title = `Form Lowongan Toko Buah ABS Kepanjen`;
 
       document.getElementById('headerUsaha').textContent = job.nama_usaha;
       document.getElementById('headerPosisi').textContent = job.judul_posisi;
