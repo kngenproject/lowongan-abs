@@ -26,6 +26,7 @@
     .accent-border { border-color: var(--accent); }
     .accent-soft { background-color: var(--accent-soft); }
   </style>
+  <link id="appFavicon" rel="icon" href="./assets/logo.png">
 </head>
 <body class="min-h-screen antialiased pb-24 lg:pb-12">
 
@@ -405,6 +406,11 @@
       setBadgeFallback();
 
       const rawLogo = (job.logo_url || './assets/logo.png').trim();
+      const setFavicon = (href) => {
+        const fav = document.getElementById('appFavicon');
+        if (fav && href) fav.href = href;
+      };
+      setFavicon(rawLogo);
       (async () => {
         let logoSrc = rawLogo;
         if (
@@ -427,6 +433,7 @@
         img.alt = `Logo ${job.nama_usaha || 'ABS'}`;
         img.className = 'w-full h-full object-cover';
         img.addEventListener('error', setBadgeFallback, { once: true });
+        setFavicon(logoSrc);
         badgeEl.appendChild(img);
       })();
 
