@@ -396,7 +396,39 @@
       document.getElementById('headerUsaha').textContent = job.nama_usaha;
       document.getElementById('headerPosisi').textContent = job.judul_posisi;
       const initials = (job.nama_usaha || 'ABS').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-      document.getElementById('brandBadge').textContent = initials || 'ABS';
+      const badgeEl = document.getElementById('brandBadge');
+      const fallbackText = (initials || 'ABS').replace(/[^a-zA-Z0-9]/g, '').slice(0, 3) || 'ABS';
+      const setBadgeFallback = () => {
+        badgeEl.className = 'w-10 h-10 rounded-2xl accent-bg text-white font-extrabold flex items-center justify-center shadow-sm shrink-0';
+        badgeEl.textContent = fallbackText;
+      };
+      setBadgeFallback();
+
+      const rawLogo = (job.logo_url || './assets/logo.png').trim();
+      (async () => {
+        let logoSrc = rawLogo;
+        if (
+          logoSrc &&
+          !/^https?:\/\//i.test(logoSrc) &&
+          !logoSrc.startsWith('data:') &&
+          !logoSrc.startsWith('./') &&
+          !logoSrc.startsWith('assets/') &&
+          !logoSrc.startsWith('/')
+        ) {
+          const { data: signed } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(logoSrc, 3600);
+          logoSrc = signed?.signedUrl || '';
+        }
+        if (!logoSrc || activeJob !== job) return;
+
+        badgeEl.className = 'w-10 h-10 rounded-2xl overflow-hidden border border-stone-200 bg-white flex items-center justify-center shrink-0';
+        badgeEl.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = logoSrc;
+        img.alt = `Logo ${job.nama_usaha || 'ABS'}`;
+        img.className = 'w-full h-full object-cover';
+        img.addEventListener('error', setBadgeFallback, { once: true });
+        badgeEl.appendChild(img);
+      })();
 
       if (!job.status_buka) {
         document.getElementById('statusPill').textContent = 'Ditutup';
