@@ -67,50 +67,51 @@
       </a>
     </div>
 
-    <!-- Konten Utama Saat Lowongan Dibuka -->
-    <div id="openContent" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+    <!-- Konten Utama Saat Lowongan Dibuka: Form Utama, Info Lowongan Ringkas/Lipat -->
+    <div id="openContent" class="hidden max-w-3xl mx-auto space-y-4">
 
-      <!-- Kolom Kiri: Info Lowongan & Ketentuan -->
-      <section class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/90 shadow-sm">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold accent-soft accent-text mb-3">
-            <span>✨ Informasi Lowongan</span>
+      <!-- Ringkasan & Detail Lowongan (Sampingan / Bisa Dilipat) -->
+      <details class="group bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
+        <summary class="list-none cursor-pointer p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-stone-50/70 transition">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold accent-soft accent-text mb-1.5">
+              <span>Info Lowongan</span>
+            </div>
+            <h1 id="infoJudul" class="text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight">-</h1>
+            <p id="infoDeskripsi" class="text-xs sm:text-sm text-stone-600 mt-1 line-clamp-2">-</p>
+            <div id="infoChips" class="flex flex-wrap gap-1.5 mt-3"></div>
           </div>
-          <h1 id="infoJudul" class="text-2xl font-extrabold text-stone-900 tracking-tight">-</h1>
-          <p id="infoDeskripsi" class="text-sm text-stone-600 mt-2 leading-relaxed">-</p>
+          <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 group-open:bg-emerald-100 group-open:text-emerald-800 shrink-0">
+            Detail ▾
+          </span>
+        </summary>
 
-          <!-- Chips Ringkas -->
-          <div id="infoChips" class="flex flex-wrap gap-2 mt-4"></div>
+        <div class="px-4 sm:px-5 pb-5 pt-3 border-t border-stone-100 space-y-4 text-sm">
+          <div>
+            <h2 class="font-bold text-stone-900 mb-1.5">Ketentuan & Kriteria</h2>
+            <ul id="infoKetentuan" class="space-y-1 text-stone-700 list-disc pl-5"></ul>
+          </div>
 
-          <hr class="my-5 border-stone-100">
+          <div>
+            <h2 class="font-bold text-stone-900 mb-1.5">Jam Kerja, Fasilitas & Tugas</h2>
+            <ul id="infoKerja" class="space-y-1 text-stone-700 list-disc pl-5"></ul>
+          </div>
 
-          <div class="space-y-4 text-sm">
-            <div>
-              <h2 class="font-bold text-stone-900 mb-1.5">Ketentuan & Kriteria</h2>
-              <ul id="infoKetentuan" class="space-y-1.5 text-stone-700 list-disc pl-5"></ul>
-            </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/70">
+            <h2 class="font-bold text-amber-950 mb-1 text-xs sm:text-sm">Catatan Penting Pelamar</h2>
+            <ul id="infoCatatan" class="space-y-1 text-xs text-amber-900 list-disc pl-5"></ul>
+          </div>
 
-            <div>
-              <h2 class="font-bold text-stone-900 mb-1.5">Jam Kerja, Fasilitas & Tugas</h2>
-              <ul id="infoKerja" class="space-y-1.5 text-stone-700 list-disc pl-5"></ul>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/70">
-              <h2 class="font-bold text-amber-950 mb-1">Catatan Penting Pelamar</h2>
-              <ul id="infoCatatan" class="space-y-1 text-xs sm:text-sm text-amber-900 list-disc pl-5"></ul>
-            </div>
-
-            <div id="mapsWrap" class="hidden pt-1">
-              <a id="infoMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold border border-stone-300 text-stone-800 hover:bg-stone-50 transition">
-                <span>📍 Buka Lokasi di Google Maps</span>
-              </a>
-            </div>
+          <div id="mapsWrap" class="hidden pt-1">
+            <a id="infoMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-stone-300 text-stone-800 hover:bg-stone-50 transition">
+              <span>📍 Buka Lokasi di Google Maps</span>
+            </a>
           </div>
         </div>
-      </section>
+      </details>
 
-      <!-- Kolom Kanan: Formulir Lamaran -->
-      <section id="form-lamaran" class="lg:col-span-7">
+      <!-- Formulir Lamaran Utama -->
+      <section id="form-lamaran">
         <!-- Kartu Sukses -->
         <div id="successCard" class="hidden bg-white rounded-3xl p-6 sm:p-8 border border-emerald-200 shadow-sm">
           <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold mb-4">
