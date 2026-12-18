@@ -747,25 +747,6 @@
       }).join('');
     }
 
-    window.openApplicantDetail = async function(id) {
-      const app = allApplicants.find(x => x.id === id);
-      if (!app) return;
-      currentDetailApplicant = app;
-
-      document.getElementById('dNama').textContent = app.nama_lengkap;
-      document.getElementById('dWaktu').textContent = 'Melamar pada: ' + new Date(app.created_at).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
-      document.getElementById('dWa').textContent = app.no_wa_asli;
-      document.getElementById('dUsiaGender').textContent = `${app.usia_saat_daftar} tahun • ${app.jenis_kelamin}`;
-      document.getElementById('dPenempatan').textContent = app.penempatan_pilihan || '-';
-      document.getElementById('dPendidikan').textContent = app.pendidikan_terakhir;
-      document.getElementById('dSekolah').textContent = `${app.nama_sekolah} (Lulus ${app.tahun_lulus})`;
-      document.getElementById('dAlamat').textContent = app.alamat_domisili;
-      document.getElementById('dPengalaman').textContent = app.pengalaman_kerja || '-';
-      document.getElementById('dWaLink').href = `https://wa.me/${app.no_wa_norm}`;
-      document.getElementById('dStatusSelect').value = app.status_lamaran;
-
-      const vData = getVerificationData(app.id);
-  
     function getActivePeriodLabel() {
       const periodeId = document.getElementById('filterPeriode')?.value;
       if (!periodeId) return 'Semua Periode Lowongan';
@@ -842,13 +823,10 @@
           a.pengalaman_kerja || '',
           a.status_lamaran,
           `${sc.done}/${sc.total}`,
-          (vData.note || '').replace(/
-?
-/g, ' ')
+          (vData.note || '').replace(/\r?\n/g, ' ')
         ].map(escCsv).join(',');
       });
-      const csvContent = '﻿' + [headers.map(escCsv).join(','), ...rows].join('
-');
+      const csvContent = '\uFEFF' + [headers.map(escCsv).join(','), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -864,7 +842,25 @@
       window.print();
     });
 
-    document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+    window.openApplicantDetail = async function(id) {
+      const app = allApplicants.find(x => x.id === id);
+      if (!app) return;
+      currentDetailApplicant = app;
+
+      document.getElementById('dNama').textContent = app.nama_lengkap;
+      document.getElementById('dWaktu').textContent = 'Melamar pada: ' + new Date(app.created_at).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+      document.getElementById('dWa').textContent = app.no_wa_asli;
+      document.getElementById('dUsiaGender').textContent = `${app.usia_saat_daftar} tahun • ${app.jenis_kelamin}`;
+      document.getElementById('dPenempatan').textContent = app.penempatan_pilihan || '-';
+      document.getElementById('dPendidikan').textContent = app.pendidikan_terakhir;
+      document.getElementById('dSekolah').textContent = `${app.nama_sekolah} (Lulus ${app.tahun_lulus})`;
+      document.getElementById('dAlamat').textContent = app.alamat_domisili;
+      document.getElementById('dPengalaman').textContent = app.pengalaman_kerja || '-';
+      document.getElementById('dWaLink').href = `https://wa.me/${app.no_wa_norm}`;
+      document.getElementById('dStatusSelect').value = app.status_lamaran;
+
+      const vData = getVerificationData(app.id);
+      document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
         chk.checked = Boolean(vData.checks[chk.dataset.verif]);
       });
       const noteEl = document.getElementById('dVerifNote');
@@ -906,11 +902,13 @@
 
       const rendered = await Promise.all(docItems.map(async (item) => {
         const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(item.path, 300);
-        const url = data?.signedUrl || '';
+        const url = safeHttpUrl(data?.signedUrl || '');
         return `
           <div class="border border-stone-200 rounded-2xl p-2.5 bg-stone-50">
-            <div class="text-xs font-bold text-stone-700 mb-1.5">${item.label}</div>
-            ${safeHttpUrl(url) ? `<a href="${escapeAttr(safeHttpUrl(url))}" target="_blank" rel="noopener noreferrer"><img src="${escapeAttr(safeHttpUrl(url))}" alt="${escapeAttr(item.label)}" class="w-full h-44 object-cover rounded-xl bg-white"></a>` : '<p class="text-xs text-rose-600">Gagal memuat gambar</p>'}`
+            <div class="text-xs font-bold text-stone-700 mb-1.5">${escapeHtml(item.label)}</div>
+            ${url
+              ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeAttr(url)}" alt="${escapeAttr(item.label)}" class="w-full h-44 object-cover rounded-xl bg-white"></a>`
+              : '<p class="text-xs text-rose-600">Gagal memuat gambar</p>'}
           </div>
         `;
       }));
