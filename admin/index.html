@@ -554,7 +554,15 @@
       ]);
 
       if (jErr || aErr) {
-        console.error(jErr || aErr);
+        const err = jErr || aErr;
+        console.error('loadDashboardData query error:', err);
+        const errBox = document.getElementById('loginError');
+        if (errBox) {
+          errBox.textContent = 'Gagal memuat data dashboard (RLS/Query): ' + (err.message || err);
+          errBox.classList.remove('hidden');
+        }
+        document.getElementById('dashboardScreen')?.classList.add('hidden');
+        document.getElementById('loginScreen')?.classList.remove('hidden');
         return;
       }
 
