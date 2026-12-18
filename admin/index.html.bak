@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Owner — Manajemen Lowongan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link id="appFavicon" rel="icon" href="../assets/logo.png">
+</head>
+<body class="min-h-screen bg-[#f4f7f5] text-stone-800 antialiased">
+
+  <!-- Layar Login Sandi / Akun Owner -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white font-extrabold flex items-center justify-center text-lg mb-4">
+        🔐
+      </div>
+      <h1 class="text-xl font-extrabold text-stone-900">Masuk Dashboard Owner</h1>
+      <p class="text-xs sm:text-sm text-stone-500 mt-1">Gunakan akun & sandi admin untuk mengelola lowongan dan data pelamar.</p>
+
+      <div id="loginError" class="hidden mt-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800"></div>
+
+      <form id="loginForm" class="mt-5 space-y-4">
+        <div>
+          <label for="loginEmail" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Email Admin</label>
+          <input id="loginEmail" type="email" required placeholder="owner@tokobuahabs.id" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Sandi (Password)</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+        </div>
+        <button id="btnLogin" type="submit" class="w-full py-3 rounded-2xl bg-stone-900 text-white text-sm font-bold hover:bg-stone-800 transition">
+          Masuk ke Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard Utama Owner -->
+  <div id="dashboardScreen" class="hidden min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white font-bold flex items-center justify-center shrink-0">ABS</div>
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold text-stone-900 truncate">Dashboard Owner</p>
+            <p id="adminEmailLabel" class="text-[11px] text-stone-500 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="tabPelamar" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white transition">
+            Daftar Pelamar
+          </button>
+          <button type="button" id="tabLowongan" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+            Kelola Lowongan
+          </button>
+          <button type="button" id="btnLogout" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <!-- TAB 1: DAFTAR PELAMAR -->
+      <section id="sectionPelamar" class="space-y-5">
+        <!-- Ringkasan Statistik -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-xs text-stone-500">Total Pelamar</p>
+            <p id="statTotal" class="text-2xl font-extrabold text-stone-900 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-xs text-stone-500">Status Baru</p>
+            <p id="statBaru" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-xs text-stone-500">Dipanggil</p>
+            <p id="statDipanggil" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-xs text-stone-500">Diterima</p>
+            <p id="statDiterima" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Filter & Pencarian Nama / No. HP -->
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="lg:col-span-2">
+              <label for="searchPelamar" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Cari Nama atau Nomor HP</label>
+              <input id="searchPelamar" type="search" placeholder="Ketik nama atau nomor HP (misal: 0812, 62812, 812)..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+            </div>
+            <div>
+              <label for="filterPeriode" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Periode Lowongan</label>
+              <select id="filterPeriode" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label for="filterStatus" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Status</label>
+              <select id="filterStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
+                <option value="">Semua Status</option>
+                <option value="Baru">Baru</option>
+                <option value="Dipanggil">Dipanggil</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 border-t border-stone-100">
+            <div>
+              <label for="filterGender" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Jenis Kelamin</label>
+              <select id="filterGender" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white">
+                <option value="">Semua Gender</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterPenempatan" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Penempatan Pilihan</label>
+              <select id="filterPenempatan" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white">
+                <option value="">Semua Penempatan</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterVerifikasi" class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Status Verifikasi</label>
+              <select id="filterVerifikasi" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white">
+                <option value="">Semua Verifikasi</option>
+                <option value="lengkap">Terverifikasi Lengkap (4/4)</option>
+                <option value="sebagian">Sebagian Dicek</option>
+                <option value="belum">Belum Diverifikasi</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 pt-1">
+            <span id="filterSummary">Menampilkan 0 dari 0 pelamar</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnCopyWaSummary" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+                📋 Salin Ringkasan WA
+              </button>
+              <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-800 border border-stone-300 text-xs font-bold hover:bg-stone-200 transition">
+                ⬇️ Export CSV
+              </button>
+              <button type="button" id="btnPrintList" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-800 border border-stone-300 text-xs font-bold hover:bg-stone-200 transition">
+                🖨️ Cetak / PDF
+              </button>
+              <button type="button" id="btnResetFilters" class="px-2.5 py-1.5 text-xs font-bold text-stone-700 hover:text-stone-950 underline underline-offset-2">
+                Reset Filter
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Pelamar -->
+        <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-stone-200 bg-stone-50 text-[11px] font-bold uppercase text-stone-500">
+                  <th class="py-3.5 px-4">Waktu Melamar</th>
+                  <th class="py-3.5 px-4">Pelamar</th>
+                  <th class="py-3.5 px-4">No. WhatsApp</th>
+                  <th class="py-3.5 px-4">Pendidikan & Penempatan</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pelamarTbody" class="divide-y divide-stone-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="emptyPelamar" class="hidden p-10 text-center text-sm text-stone-500">
+            Tidak ada data pelamar yang cocok dengan filter/pencarian.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KELOLA LOWONGAN & PERIODE -->
+      <section id="sectionLowongan" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-stone-900">Pengaturan Lowongan & Periode</h2>
+            <p class="text-xs sm:text-sm text-stone-500">Ubah kuota, jenis kelamin, batas usia, info ketentuan, atau buat periode lowongan baru.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="selectEditPeriode" class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"></select>
+            <button type="button" id="btnNewPeriode" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-900 text-white hover:bg-stone-800 transition">
+              + Periode Baru
+            </button>
+          </div>
+        </div>
+
+        <div id="jobSaveAlert" class="hidden p-4 rounded-2xl text-sm font-medium border"></div>
+
+        <form id="jobForm" class="bg-white rounded-3xl p-5 sm:p-8 border border-stone-200 shadow-sm space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Nama Usaha / Cabang</label>
+              <input id="f_nama_usaha" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Judul Posisi</label>
+              <input id="f_judul_posisi" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Kuota Dibutuhkan</label>
+              <input id="f_kuota" type="number" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Status Lowongan</label>
+              <select id="f_status_buka" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
+                <option value="true">Dibuka (Tampil di Publik)</option>
+                <option value="false">Ditutup (Formulir Disembunyikan)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Ketentuan Jenis Kelamin</label>
+              <select id="f_gender_mode" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
+                <option value="perempuan">Khusus Perempuan</option>
+                <option value="laki-laki">Khusus Laki-laki</option>
+                <option value="bebas">Laki-laki / Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Batas Usia Maksimal (Kosongkan jika bebas)</label>
+              <input id="f_usia_maks" type="number" min="15" max="70" placeholder="Contoh: 25" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Pilihan Penempatan (Pisahkan koma)</label>
+              <input id="f_opsi_penempatan" type="text" placeholder="Tinggal di Mes,PP (Pulang-Pergi)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Warna Aksen Tema</label>
+              <input id="f_warna_aksen" type="color" class="w-full h-[42px] p-1 rounded-xl border border-stone-300 bg-white">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-5 pt-1 text-sm">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="f_tampilkan_penempatan" type="checkbox" class="w-4 h-4 rounded accent-amber-600">
+              <span>Tampilkan pilihan penempatan</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="f_wajib_pengalaman" type="checkbox" class="w-4 h-4 rounded accent-amber-600">
+              <span>Wajibkan pengalaman kerja</span>
+            </label>
+          </div>
+
+          <!-- Checklist Berkas Foto -->
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600">Aturan Upload Foto Berkas</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Foto Wajah</label>
+                <select id="f_mode_foto_wajah" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">
+                  <option value="wajib">Wajib</option>
+                  <option value="opsional">Opsional</option>
+                  <option value="sembunyi">Tidak Dipakai</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Foto Identitas (KTP/KK)</label>
+                <select id="f_mode_foto_identitas" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">
+                  <option value="wajib">Wajib</option>
+                  <option value="opsional">Opsional</option>
+                  <option value="sembunyi">Tidak Dipakai</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Foto Ijazah Terakhir</label>
+                <select id="f_mode_foto_ijazah" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">
+                  <option value="wajib">Wajib</option>
+                  <option value="opsional">Opsional</option>
+                  <option value="sembunyi">Tidak Dipakai</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">Berkas Tambahan</label>
+                <select id="f_mode_foto_tambahan" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">
+                  <option value="sembunyi">Tidak Dipakai</option>
+                  <option value="opsional">Opsional</option>
+                  <option value="wajib">Wajib</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Label Berkas Tambahan</label>
+                <input id="f_label_foto_tambahan" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Link Google Maps</label>
+                <input id="f_link_maps" type="url" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Deskripsi Singkat</label>
+              <textarea id="f_deskripsi_singkat" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Ketentuan & Kriteria (1 baris = 1 poin)</label>
+              <textarea id="f_ketentuan_list" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Jam Kerja, Fasilitas & Tugas (1 baris = 1 poin)</label>
+              <textarea id="f_info_kerja" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Catatan Penting Pelamar (1 baris = 1 poin)</label>
+              <textarea id="f_catatan_pelamar" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btnSaveJob" type="submit" class="px-6 py-3 rounded-2xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">
+              Simpan Pengaturan Lowongan
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal / Drawer Detail Pelamar & Foto -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-center justify-end">
+    <div class="w-full max-w-xl h-full bg-white shadow-2xl overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+        <div>
+          <h3 id="dNama" class="text-lg font-extrabold text-stone-900">-</h3>
+          <p id="dWaktu" class="text-xs text-stone-500">-</p>
+        </div>
+        <button type="button" id="btnCloseModal" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold hover:bg-stone-200">
+          Tutup ✕
+        </button>
+      </div>
+
+      <div id="dRiwayatBanner" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900"></div>
+
+      <div class="grid grid-cols-2 gap-3 text-sm bg-stone-50 p-4 rounded-2xl border border-stone-200/70">
+        <div><span class="block text-[11px] text-stone-500">No. WhatsApp</span><span id="dWa" class="font-bold text-stone-900"></span></div>
+        <div><span class="block text-[11px] text-stone-500">Usia & Gender</span><span id="dUsiaGender" class="font-semibold text-stone-900"></span></div>
+        <div><span class="block text-[11px] text-stone-500">Penempatan</span><span id="dPenempatan" class="font-semibold text-stone-900"></span></div>
+        <div><span class="block text-[11px] text-stone-500">Pendidikan</span><span id="dPendidikan" class="font-semibold text-stone-900"></span></div>
+        <div class="col-span-2"><span class="block text-[11px] text-stone-500">Sekolah & Tahun Lulus</span><span id="dSekolah" class="font-semibold text-stone-900"></span></div>
+        <div class="col-span-2"><span class="block text-[11px] text-stone-500">Alamat Domisili</span><span id="dAlamat" class="text-stone-800"></span></div>
+        <div class="col-span-2"><span class="block text-[11px] text-stone-500">Pengalaman Kerja</span><span id="dPengalaman" class="text-stone-800"></span></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a id="dWaLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+          💬 Chat WhatsApp
+        </a>
+        <select id="dStatusSelect" class="px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs font-bold bg-white">
+          <option value="Baru">Status: Baru</option>
+          <option value="Dipanggil">Status: Dipanggil</option>
+          <option value="Diterima">Status: Diterima</option>
+          <option value="Ditolak">Status: Ditolak</option>
+        </select>
+        <button type="button" id="btnSaveStatus" class="px-4 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 transition">
+          Update Status
+        </button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-600">Checklist Verifikasi Pelamar</h4>
+          <span id="dVerifBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700">0/4 Dicek</span>
+        </div>
+        <div class="space-y-2 text-xs text-stone-800">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="foto" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Foto wajah & berkas jelas, asli, dan sesuai</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="identitas" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Identitas (KTP/KK), usia & pendidikan sesuai syarat</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="profil" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Domisili & pengalaman kerja relevan</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" data-verif="wa" class="verif-check rounded border-stone-300 text-emerald-600 focus:ring-emerald-500">
+            <span>Nomor WhatsApp aktif & dapat dihubungi</span>
+          </label>
+        </div>
+        <div>
+          <label for="dVerifNote" class="block text-[11px] font-bold text-stone-500 mb-1">Catatan Verifikasi Internal</label>
+          <textarea id="dVerifNote" rows="2" placeholder="Tulis catatan verifikasi, jadwal interview, atau alasan catatan..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">Foto Berkas Pelamar</h4>
+        <div id="dPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI SUPABASE (Samakan dengan index.html)
+    // =========================================================================
+    const SUPABASE_URL = 'https://ajsiqphumcjnockqoicb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqc2lxcGh1bWNqbm9ja3FvaWNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODY4NjMsImV4cCI6MjExMzA2Mjg2M30.jOAzwctcWDH7MEjQOERkJ2MOTcpe9Ikoh_1aqrcXdNs';
+    const STORAGE_BUCKET = 'berkas-pelamar';
+
+    const sbStorage = (() => {
+      try {
+        const k = '__sb_test__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        return localStorage;
+      } catch (_e) {
+        const mem = {};
+        return {
+          getItem: (k) => (k in mem ? mem[k] : null),
+          setItem: (k, v) => { mem[k] = String(v); },
+          removeItem: (k) => { delete mem[k]; }
+        };
+      }
+    })();
+
+    window.addEventListener('error', (ev) => {
+      const errBox = document.getElementById('loginError');
+      if (errBox && !document.getElementById('dashboardScreen')?.classList.contains('hidden') === false) {
+        errBox.textContent = 'Runtime Error: ' + (ev.message || ev.error?.message || 'unknown');
+        errBox.classList.remove('hidden');
+      }
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      const errBox = document.getElementById('loginError');
+      if (errBox) {
+        errBox.textContent = 'Promise Error: ' + (ev.reason?.message || ev.reason || 'unknown');
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storage: sbStorage
+      }
+    });
+
+    let allJobs = [];
+    let allApplicants = [];
+    let selectedJobId = null;
+    let currentDetailApplicant = null;
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(val) {
+      return escapeHtml(val).replace(/`/g, '&#96;');
+    }
+
+    function safeHttpUrl(url) {
+      try {
+        const u = new URL(String(url || ''));
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch (_e) {
+        return '';
+      }
+    }
+
+    function normalizeDigits(str) {
+      let d = String(str || '').replace(/\D/g, '');
+      if (d.startsWith('0')) d = '62' + d.slice(1);
+      else if (d.startsWith('8')) d = '62' + d;
+      return d;
+    }
+
+    function statusBadgeClass(st) {
+      if (st === 'Diterima') return 'bg-emerald-100 text-emerald-800';
+      if (st === 'Dipanggil') return 'bg-amber-100 text-amber-800';
+      if (st === 'Ditolak') return 'bg-rose-100 text-rose-800';
+      return 'bg-sky-100 text-sky-800';
+    }
+
+    // Login & Auth
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa Sandi...';
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard';
+
+        if (error) {
+          errBox.textContent = 'Gagal masuk: ' + error.message;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        if (!data?.session) {
+          errBox.textContent = 'Login berhasil diproses, tetapi sesi browser tidak tersimpan. Pastikan izin penyimpanan (cookies/storage) browser aktif lalu coba lagi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('dashboardScreen').classList.remove('hidden');
+        document.getElementById('adminEmailLabel').textContent = data.session.user?.email || '';
+        await loadDashboardData();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard';
+        errBox.textContent = 'Terjadi kendala saat menghubungi server: ' + (err?.message || err);
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      await sb.auth.signOut();
+    });
+
+    // Navigasi Tab
+    document.getElementById('tabPelamar').addEventListener('click', () => {
+      document.getElementById('sectionPelamar').classList.remove('hidden');
+      document.getElementById('sectionLowongan').classList.add('hidden');
+      document.getElementById('tabPelamar').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white transition';
+      document.getElementById('tabLowongan').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+    });
+
+    document.getElementById('tabLowongan').addEventListener('click', () => {
+      document.getElementById('sectionLowongan').classList.remove('hidden');
+      document.getElementById('sectionPelamar').classList.add('hidden');
+      document.getElementById('tabLowongan').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white transition';
+      document.getElementById('tabPelamar').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+    });
+
+    async function loadDashboardData() {
+      const [{ data: jobs, error: jErr }, { data: apps, error: aErr }] = await Promise.all([
+        sb.from('lowongan_periode').select('*').order('created_at', { ascending: false }),
+        sb.from('lamaran').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (jErr || aErr) {
+        const err = jErr || aErr;
+        console.error('loadDashboardData query error:', err);
+        const errBox = document.getElementById('loginError');
+        if (errBox) {
+          errBox.textContent = 'Gagal memuat data dashboard (RLS/Query): ' + (err.message || err);
+          errBox.classList.remove('hidden');
+        }
+        document.getElementById('dashboardScreen')?.classList.add('hidden');
+        document.getElementById('loginScreen')?.classList.remove('hidden');
+        return;
+      }
+
+      allJobs = jobs || [];
+      allApplicants = apps || [];
+
+      populateJobSelectors();
+      renderApplicants();
+      if (allJobs.length > 0) {
+        fillJobForm(allJobs.find(j => j.id === selectedJobId) || allJobs[0]);
+      }
+    }
+
+    function populateJobSelectors() {
+      const filterSel = document.getElementById('filterPeriode');
+      const prevFilter = filterSel.value;
+      filterSel.innerHTML = `<option value="">Semua Periode</option>` + allJobs.map(j =>
+        `<option value="${j.id}">${j.nama_usaha} — ${j.judul_posisi} (${j.status_buka ? 'Buka' : 'Tutup'})</option>`
+      ).join('');
+      if (prevFilter && allJobs.some(j => j.id === prevFilter)) filterSel.value = prevFilter;
+      else if (allJobs[0]) filterSel.value = allJobs[0].id;
+
+      const editSel = document.getElementById('selectEditPeriode');
+      editSel.innerHTML = allJobs.map(j =>
+        `<option value="${j.id}">${j.nama_usaha} — ${j.judul_posisi}</option>`
+      ).join('');
+      if (!selectedJobId && allJobs[0]) selectedJobId = allJobs[0].id;
+      if (selectedJobId) editSel.value = selectedJobId;
+    }
+
+    function getPreviousApplicationsCount(applicant) {
+      return allApplicants.filter(a => a.id !== applicant.id && a.no_wa_norm === applicant.no_wa_norm).length;
+    }
+
+    function getVerificationData(id) {
+      if (!id) return { checks: {}, note: '' };
+      try {
+        const raw = localStorage.getItem('abs_verif_' + id);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          checks: parsed.checks && typeof parsed.checks === 'object' ? parsed.checks : {},
+          note: typeof parsed.note === 'string' ? parsed.note : ''
+        };
+      } catch (_e) {
+        return { checks: {}, note: '' };
+      }
+    }
+
+    function saveVerificationData(id, data) {
+      if (!id) return;
+      try {
+        localStorage.setItem('abs_verif_' + id, JSON.stringify(data));
+      } catch (_e) {}
+    }
+
+    function getVerificationScore(id) {
+      const { checks } = getVerificationData(id);
+      const keys = ['foto', 'identitas', 'profil', 'wa'];
+      const done = keys.filter(k => Boolean(checks[k])).length;
+      return { done, total: keys.length };
+    }
+
+    function syncPenempatanFilter(scopedList) {
+      const sel = document.getElementById('filterPenempatan');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const values = Array.from(new Set(
+        (scopedList || []).map(a => (a.penempatan_pilihan || '').trim()).filter(Boolean)
+      )).sort((a, b) => a.localeCompare(b, 'id'));
+      sel.innerHTML = '<option value="">Semua Penempatan</option>' + values.map(v =>
+        `<option value="${escapeAttr(v)}">${escapeHtml(v)}</option>`
+      ).join('');
+      if (values.includes(prevVal)) sel.value = prevVal;
+      else sel.value = '';
+    }
+
+    function renderApplicants() {
+      const qRaw = document.getElementById('searchPelamar').value.trim().toLowerCase();
+      const qDigits = normalizeDigits(qRaw);
+      const qRawDigits = qRaw.replace(/\D/g, '');
+      const periodeId = document.getElementById('filterPeriode').value;
+      const statusVal = document.getElementById('filterStatus').value;
+      const genderVal = document.getElementById('filterGender')?.value || '';
+      const penempatanVal = document.getElementById('filterPenempatan')?.value || '';
+      const verifVal = document.getElementById('filterVerifikasi')?.value || '';
+
+      const scoped = periodeId ? allApplicants.filter(a => a.periode_id === periodeId) : allApplicants;
+      syncPenempatanFilter(scoped);
+      const activePenempatan = document.getElementById('filterPenempatan')?.value || '';
+
+      document.getElementById('statTotal').textContent = scoped.length;
+      document.getElementById('statBaru').textContent = scoped.filter(a => a.status_lamaran === 'Baru').length;
+      document.getElementById('statDipanggil').textContent = scoped.filter(a => a.status_lamaran === 'Dipanggil').length;
+      document.getElementById('statDiterima').textContent = scoped.filter(a => a.status_lamaran === 'Diterima').length;
+
+      const filtered = scoped.filter(a => {
+        if (statusVal && a.status_lamaran !== statusVal) return false;
+        if (genderVal && a.jenis_kelamin !== genderVal) return false;
+        if (activePenempatan && (a.penempatan_pilihan || '').trim() !== activePenempatan) return false;
+        if (verifVal) {
+          const { done, total } = getVerificationScore(a.id);
+          if (verifVal === 'lengkap' && done < total) return false;
+          if (verifVal === 'sebagian' && (done === 0 || done >= total)) return false;
+          if (verifVal === 'belum' && done > 0) return false;
+        }
+        if (!qRaw) return true;
+        const matchName = (a.nama_lengkap || '').toLowerCase().includes(qRaw);
+        const norm = a.no_wa_norm || '';
+        const rawDigits = (a.no_wa_asli || '').replace(/\D/g, '');
+        const matchWa =
+          (qRawDigits && (norm.includes(qRawDigits) || rawDigits.includes(qRawDigits))) ||
+          (qDigits && norm.includes(qDigits));
+        return matchName || matchWa;
+      });
+
+      const tbody = document.getElementById('pelamarTbody');
+      const empty = document.getElementById('emptyPelamar');
+
+      window.__currentFilteredApplicants = filtered;
+      const summaryEl = document.getElementById('filterSummary');
+      if (summaryEl) summaryEl.textContent = `Menampilkan ${filtered.length} dari ${scoped.length} pelamar`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(a => {
+        const prevCount = getPreviousApplicationsCount(a);
+        const dtStr = new Date(a.created_at).toLocaleString('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
+        return `
+          <tr class="hover:bg-stone-50/80 transition">
+            <td class="py-3.5 px-4 whitespace-nowrap text-xs text-stone-600">${dtStr}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-stone-900">${escapeHtml(a.nama_lengkap)}</div>
+              <div class="text-xs text-stone-500">${escapeHtml(a.usia_saat_daftar)} th • ${escapeHtml(a.jenis_kelamin)}</div>
+              ${prevCount > 0 ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pernah melamar (${prevCount}x)</span>` : ''}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="font-semibold text-stone-800">${escapeHtml(a.no_wa_asli)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-stone-700">
+              <div>${escapeHtml(a.pendidikan_terakhir)}</div>
+              ${a.penempatan_pilihan ? `<div class="text-stone-500">${escapeHtml(a.penempatan_pilihan)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap space-y-1">
+              <div><span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadgeClass(a.status_lamaran)}">${escapeHtml(a.status_lamaran)}</span></div>
+              ${(() => {
+                const sc = getVerificationScore(a.id);
+                if (sc.done === sc.total) return `<div class="text-[11px] font-bold text-emerald-700">✓ Terverifikasi ${sc.done}/${sc.total}</div>`;
+                if (sc.done > 0) return `<div class="text-[11px] font-semibold text-amber-700">Verifikasi ${sc.done}/${sc.total}</div>`;
+                return `<div class="text-[11px] text-stone-400">Belum dicek</div>`;
+              })()}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right space-x-1.5">
+              <a href="https://wa.me/${escapeAttr(a.no_wa_norm)}" target="_blank" rel="noopener noreferrer" class="inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100">WA</a>
+              <button type="button" onclick="openApplicantDetail('${escapeAttr(a.id)}')" class="inline-flex px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold hover:bg-stone-800">Detail & Foto</button>
+              <button type="button" onclick="deleteApplicant('${escapeAttr(a.id)}')" class="inline-flex px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.openApplicantDetail = async function(id) {
+      const app = allApplicants.find(x => x.id === id);
+      if (!app) return;
+      currentDetailApplicant = app;
+
+      document.getElementById('dNama').textContent = app.nama_lengkap;
+      document.getElementById('dWaktu').textContent = 'Melamar pada: ' + new Date(app.created_at).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+      document.getElementById('dWa').textContent = app.no_wa_asli;
+      document.getElementById('dUsiaGender').textContent = `${app.usia_saat_daftar} tahun • ${app.jenis_kelamin}`;
+      document.getElementById('dPenempatan').textContent = app.penempatan_pilihan || '-';
+      document.getElementById('dPendidikan').textContent = app.pendidikan_terakhir;
+      document.getElementById('dSekolah').textContent = `${app.nama_sekolah} (Lulus ${app.tahun_lulus})`;
+      document.getElementById('dAlamat').textContent = app.alamat_domisili;
+      document.getElementById('dPengalaman').textContent = app.pengalaman_kerja || '-';
+      document.getElementById('dWaLink').href = `https://wa.me/${app.no_wa_norm}`;
+      document.getElementById('dStatusSelect').value = app.status_lamaran;
+
+      const vData = getVerificationData(app.id);
+  
+    function getActivePeriodLabel() {
+      const periodeId = document.getElementById('filterPeriode')?.value;
+      if (!periodeId) return 'Semua Periode Lowongan';
+      const job = allJobs.find(j => String(j.id) === String(periodeId));
+      return job ? `${job.judul_posisi} — ${job.nama_usaha}` : 'Periode Lowongan Terpilih';
+    }
+
+    function buildApplicantSummaryText(list) {
+      const periodeLabel = getActivePeriodLabel();
+      const lines = [
+        `*REKAP PELAMAR — ${periodeLabel}*`,
+        `Tanggal: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}`,
+        `Jumlah tampil: ${list.length} orang`,
+        ''
+      ];
+      list.forEach((a, idx) => {
+        const sc = getVerificationScore(a.id);
+        const vData = getVerificationData(a.id);
+        lines.push(`${idx + 1}. *${a.nama_lengkap}* (${a.usia_saat_daftar} th, ${a.jenis_kelamin})`);
+        lines.push(`   - WA: ${a.no_wa_asli} | Status: *${a.status_lamaran}*`);
+        lines.push(`   - Pendidikan: ${a.pendidikan_terakhir} (${a.nama_sekolah || '-'}, ${a.tahun_lulus || '-'})`);
+        if (a.penempatan_pilihan) lines.push(`   - Penempatan: ${a.penempatan_pilihan}`);
+        if (a.alamat_domisili) lines.push(`   - Domisili: ${a.alamat_domisili}`);
+        lines.push(`   - Verifikasi: ${sc.done}/${sc.total}`);
+        if (vData.note && vData.note.trim()) lines.push(`   - Catatan: ${vData.note.trim()}`);
+        lines.push('');
+      });
+      return lines.join('\n').trim();
+    }
+
+    document.getElementById('btnCopyWaSummary')?.addEventListener('click', async () => {
+      const list = window.__currentFilteredApplicants || [];
+      if (!list.length) return alert('Tidak ada data pelamar yang tampil untuk disalin.');
+      const text = buildApplicantSummaryText(list);
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Ringkasan daftar pelamar berhasil disalin ke clipboard. Silakan tempel di WhatsApp.');
+      } catch (_err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Ringkasan daftar pelamar berhasil disalin.');
+      }
+    });
+
+    document.getElementById('btnExportCsv')?.addEventListener('click', () => {
+      const list = window.__currentFilteredApplicants || [];
+      if (!list.length) return alert('Tidak ada data pelamar yang tampil untuk di-export.');
+      const headers = [
+        'No', 'Tanggal Daftar', 'Nama Lengkap', 'Usia', 'Jenis Kelamin',
+        'No WhatsApp', 'Penempatan Pilihan', 'Pendidikan Terakhir',
+        'Sekolah', 'Tahun Lulus', 'Alamat Domisili', 'Pengalaman Kerja',
+        'Status Lamaran', 'Skor Verifikasi', 'Catatan Verifikasi'
+      ];
+      const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const rows = list.map((a, i) => {
+        const sc = getVerificationScore(a.id);
+        const vData = getVerificationData(a.id);
+        return [
+          i + 1,
+          new Date(a.created_at).toLocaleString('id-ID'),
+          a.nama_lengkap,
+          a.usia_saat_daftar,
+          a.jenis_kelamin,
+          a.no_wa_asli,
+          a.penempatan_pilihan || '',
+          a.pendidikan_terakhir,
+          a.nama_sekolah || '',
+          a.tahun_lulus || '',
+          a.alamat_domisili || '',
+          a.pengalaman_kerja || '',
+          a.status_lamaran,
+          `${sc.done}/${sc.total}`,
+          (vData.note || '').replace(/
+?
+/g, ' ')
+        ].map(escCsv).join(',');
+      });
+      const csvContent = '﻿' + [headers.map(escCsv).join(','), ...rows].join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `rekap-pelamar-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnPrintList')?.addEventListener('click', () => {
+      window.print();
+    });
+
+    document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+        chk.checked = Boolean(vData.checks[chk.dataset.verif]);
+      });
+      const noteEl = document.getElementById('dVerifNote');
+      if (noteEl) noteEl.value = vData.note || '';
+      const badgeEl = document.getElementById('dVerifBadge');
+      const sc = getVerificationScore(app.id);
+      if (badgeEl) {
+        badgeEl.textContent = `${sc.done}/${sc.total} Dicek`;
+        badgeEl.className = sc.done === sc.total
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700';
+      }
+
+      const prevList = allApplicants.filter(a => a.id !== app.id && a.no_wa_norm === app.no_wa_norm);
+      const banner = document.getElementById('dRiwayatBanner');
+      if (prevList.length > 0) {
+        const last = prevList[0];
+        banner.textContent = `Catatan: Nomor ini pernah melamar sebelumnya (${prevList.length}x). Terakhir berstatus "${last.status_lamaran}".`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const photoGrid = document.getElementById('dPhotosGrid');
+      photoGrid.innerHTML = '<p class="text-xs text-stone-500 col-span-2">Memuat foto berkas...</p>';
+      document.getElementById('detailModal').classList.remove('hidden');
+
+      const docItems = [
+        { label: 'Foto Wajah', path: app.path_foto_wajah },
+        { label: 'Foto Identitas (KTP/KK)', path: app.path_foto_identitas },
+        { label: 'Foto Ijazah Terakhir', path: app.path_foto_ijazah },
+        { label: 'Berkas Tambahan', path: app.path_foto_tambahan }
+      ].filter(d => Boolean(d.path));
+
+      if (docItems.length === 0) {
+        photoGrid.innerHTML = '<p class="text-xs text-stone-500 col-span-2">Tidak ada foto berkas yang diunggah.</p>';
+        return;
+      }
+
+      const rendered = await Promise.all(docItems.map(async (item) => {
+        const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(item.path, 300);
+        const url = data?.signedUrl || '';
+        return `
+          <div class="border border-stone-200 rounded-2xl p-2.5 bg-stone-50">
+            <div class="text-xs font-bold text-stone-700 mb-1.5">${item.label}</div>
+            ${safeHttpUrl(url) ? `<a href="${escapeAttr(safeHttpUrl(url))}" target="_blank" rel="noopener noreferrer"><img src="${escapeAttr(safeHttpUrl(url))}" alt="${escapeAttr(item.label)}" class="w-full h-44 object-cover rounded-xl bg-white"></a>` : '<p class="text-xs text-rose-600">Gagal memuat gambar</p>'}`
+          </div>
+        `;
+      }));
+      photoGrid.innerHTML = rendered.join('');
+    };
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+      currentDetailApplicant = null;
+    });
+
+    document.getElementById('btnSaveStatus').addEventListener('click', async () => {
+      if (!currentDetailApplicant) return;
+      const newStatus = document.getElementById('dStatusSelect').value;
+      const { error } = await sb
+        .from('lamaran')
+        .update({ status_lamaran: newStatus })
+        .eq('id', currentDetailApplicant.id);
+      if (!error) {
+        currentDetailApplicant.status_lamaran = newStatus;
+        renderApplicants();
+        alert('Status pelamar diperbarui.');
+      }
+    });
+
+    window.deleteApplicant = async function(id) {
+      const app = allApplicants.find(x => x.id === id) || (currentDetailApplicant && currentDetailApplicant.id === id ? currentDetailApplicant : null);
+      if (!app) return;
+
+      const ok = confirm(`Hapus lamaran atas nama "${app.nama_lengkap}" beserta berkas fotonya? Tindakan ini tidak bisa dibatalkan.`);
+      if (!ok) return;
+
+      const filePaths = [
+        app.path_foto_wajah,
+        app.path_foto_identitas,
+        app.path_foto_ijazah,
+        app.path_foto_tambahan
+      ].map(p => (p || '').trim()).filter(Boolean);
+
+      if (filePaths.length > 0) {
+        const { error: storageErr } = await sb.storage
+          .from(STORAGE_BUCKET)
+          .remove(filePaths);
+        if (storageErr) {
+          console.warn('Peringatan saat menghapus berkas storage:', storageErr.message);
+        }
+      }
+
+      const { error: dbErr } = await sb
+        .from('lamaran')
+        .delete()
+        .eq('id', id);
+
+      if (dbErr) {
+        alert('Gagal menghapus lamaran: ' + dbErr.message);
+        return;
+      }
+
+      allApplicants = allApplicants.filter(x => x.id !== id);
+      if (currentDetailApplicant && currentDetailApplicant.id === id) {
+        currentDetailApplicant = null;
+        const modalEl = document.getElementById('detailModal');
+        if (modalEl) modalEl.classList.add('hidden');
+      }
+
+      renderApplicants();
+      alert('Lamaran dan berkas terkait berhasil dihapus.');
+    };
+
+    const btnSaveStatusEl = document.getElementById('btnSaveStatus');
+    if (btnSaveStatusEl && !document.getElementById('btnDeleteApplicantModal')) {
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.id = 'btnDeleteApplicantModal';
+      btnDel.textContent = 'Hapus Lamaran';
+      btnDel.className = 'px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition';
+      btnDel.addEventListener('click', () => {
+        if (currentDetailApplicant) deleteApplicant(currentDetailApplicant.id);
+      });
+      btnSaveStatusEl.parentElement.appendChild(btnDel);
+    }
+
+    // Form Lowongan / Periode
+    function fillJobForm(job) {
+      selectedJobId = job.id;
+      document.getElementById('selectEditPeriode').value = job.id;
+      document.getElementById('f_nama_usaha').value = job.nama_usaha || '';
+      document.getElementById('f_judul_posisi').value = job.judul_posisi || '';
+      document.getElementById('f_kuota').value = job.kuota ?? 1;
+      document.getElementById('f_status_buka').value = String(Boolean(job.status_buka));
+      document.getElementById('f_gender_mode').value = job.gender_mode || 'perempuan';
+      document.getElementById('f_usia_maks').value = job.usia_maks ?? '';
+      document.getElementById('f_opsi_penempatan').value = job.opsi_penempatan || '';
+      document.getElementById('f_warna_aksen').value = job.warna_aksen || '#d97706';
+      document.getElementById('f_tampilkan_penempatan').checked = Boolean(job.tampilkan_penempatan);
+      document.getElementById('f_wajib_pengalaman').checked = Boolean(job.wajib_pengalaman);
+      document.getElementById('f_mode_foto_wajah').value = job.mode_foto_wajah || 'wajib';
+      document.getElementById('f_mode_foto_identitas').value = job.mode_foto_identitas || 'wajib';
+      document.getElementById('f_mode_foto_ijazah').value = job.mode_foto_ijazah || 'wajib';
+      document.getElementById('f_mode_foto_tambahan').value = job.mode_foto_tambahan || 'sembunyi';
+      document.getElementById('f_label_foto_tambahan').value = job.label_foto_tambahan || '';
+      document.getElementById('f_link_maps').value = job.link_maps || '';
+      document.getElementById('f_deskripsi_singkat').value = job.deskripsi_singkat || '';
+      document.getElementById('f_ketentuan_list').value = job.ketentuan_list || '';
+      document.getElementById('f_info_kerja').value = job.info_kerja || '';
+      document.getElementById('f_catatan_pelamar').value = job.catatan_pelamar || '';
+    }
+
+    document.getElementById('selectEditPeriode').addEventListener('change', (e) => {
+      const found = allJobs.find(j => j.id === e.target.value);
+      if (found) fillJobForm(found);
+    });
+
+    document.getElementById('btnNewPeriode').addEventListener('click', () => {
+      selectedJobId = null;
+      document.getElementById('f_judul_posisi').value = 'Karyawan Baru';
+      document.getElementById('f_status_buka').value = 'true';
+      document.getElementById('f_judul_posisi').focus();
+    });
+
+    document.getElementById('jobForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('jobSaveAlert');
+      alertBox.classList.add('hidden');
+
+      const usiaVal = document.getElementById('f_usia_maks').value.trim();
+      const payload = {
+        nama_usaha: document.getElementById('f_nama_usaha').value.trim(),
+        judul_posisi: document.getElementById('f_judul_posisi').value.trim(),
+        kuota: Number(document.getElementById('f_kuota').value),
+        status_buka: document.getElementById('f_status_buka').value === 'true',
+        gender_mode: document.getElementById('f_gender_mode').value,
+        usia_maks: usiaVal ? Number(usiaVal) : null,
+        opsi_penempatan: document.getElementById('f_opsi_penempatan').value.trim(),
+        warna_aksen: document.getElementById('f_warna_aksen').value,
+        tampilkan_penempatan: document.getElementById('f_tampilkan_penempatan').checked,
+        wajib_pengalaman: document.getElementById('f_wajib_pengalaman').checked,
+        mode_foto_wajah: document.getElementById('f_mode_foto_wajah').value,
+        mode_foto_identitas: document.getElementById('f_mode_foto_identitas').value,
+        mode_foto_ijazah: document.getElementById('f_mode_foto_ijazah').value,
+        mode_foto_tambahan: document.getElementById('f_mode_foto_tambahan').value,
+        label_foto_tambahan: document.getElementById('f_label_foto_tambahan').value.trim(),
+        link_maps: document.getElementById('f_link_maps').value.trim(),
+        deskripsi_singkat: document.getElementById('f_deskripsi_singkat').value,
+        ketentuan_list: document.getElementById('f_ketentuan_list').value,
+        info_kerja: document.getElementById('f_info_kerja').value,
+        catatan_pelamar: document.getElementById('f_catatan_pelamar').value,
+        updated_at: new Date().toISOString()
+      };
+
+      let res;
+      if (selectedJobId) {
+        res = await sb.from('lowongan_periode').update(payload).eq('id', selectedJobId).select().single();
+      } else {
+        res = await sb.from('lowongan_periode').insert([payload]).select().single();
+      }
+
+      if (res.error) {
+        alertBox.className = 'p-4 rounded-2xl text-sm font-medium border bg-rose-50 border-rose-200 text-rose-800';
+        alertBox.textContent = 'Gagal menyimpan pengaturan: ' + res.error.message;
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      selectedJobId = res.data.id;
+      await loadDashboardData();
+      alertBox.className = 'p-4 rounded-2xl text-sm font-medium border bg-emerald-50 border-emerald-200 text-emerald-800';
+      alertBox.textContent = 'Pengaturan lowongan berhasil disimpan.';
+      alertBox.classList.remove('hidden');
+    });
+
+    ['searchPelamar', 'filterPeriode', 'filterStatus', 'filterGender', 'filterPenempatan', 'filterVerifikasi'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', renderApplicants);
+      el.addEventListener('change', renderApplicants);
+    });
+
+    document.getElementById('btnResetFilters')?.addEventListener('click', () => {
+      document.getElementById('searchPelamar').value = '';
+      document.getElementById('filterStatus').value = '';
+      if (document.getElementById('filterGender')) document.getElementById('filterGender').value = '';
+      if (document.getElementById('filterPenempatan')) document.getElementById('filterPenempatan').value = '';
+      if (document.getElementById('filterVerifikasi')) document.getElementById('filterVerifikasi').value = '';
+      renderApplicants();
+    });
+
+    const persistCurrentVerification = () => {
+      if (!currentDetailApplicant) return;
+      const checks = {};
+      document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+        checks[chk.dataset.verif] = chk.checked;
+      });
+      const note = document.getElementById('dVerifNote')?.value || '';
+      saveVerificationData(currentDetailApplicant.id, { checks, note });
+      const sc = getVerificationScore(currentDetailApplicant.id);
+      const badgeEl = document.getElementById('dVerifBadge');
+      if (badgeEl) {
+        badgeEl.textContent = `${sc.done}/${sc.total} Dicek`;
+        badgeEl.className = sc.done === sc.total
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700';
+      }
+      renderApplicants();
+    };
+
+    document.querySelectorAll('#detailModal .verif-check').forEach((chk) => {
+      chk.addEventListener('change', persistCurrentVerification);
+    });
+    document.getElementById('dVerifNote')?.addEventListener('input', persistCurrentVerification);
+
+    async function showDashboardForUser(user) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('dashboardScreen').classList.remove('hidden');
+      document.getElementById('adminEmailLabel').textContent = user?.email || '';
+      try {
+        await loadDashboardData();
+      } catch (err) {
+        console.error('loadDashboardData error:', err);
+        const errBox = document.getElementById('loginError');
+        if (errBox) {
+          errBox.textContent = 'Login berhasil, tetapi gagal memuat data dashboard: ' + (err?.message || err);
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        await showDashboardForUser(session.user);
+      } else if (event === 'SIGNED_OUT') {
+        document.getElementById('dashboardScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+      }
+    });
+
+    (async () => {
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          await showDashboardForUser(data.session.user);
+        }
+      } catch (_e) {}
+    })();
+  </script>
+</body>
+</html>
