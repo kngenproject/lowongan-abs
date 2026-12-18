@@ -437,6 +437,21 @@
       }
     })();
 
+    window.addEventListener('error', (ev) => {
+      const errBox = document.getElementById('loginError');
+      if (errBox && !document.getElementById('dashboardScreen')?.classList.contains('hidden') === false) {
+        errBox.textContent = 'Runtime Error: ' + (ev.message || ev.error?.message || 'unknown');
+        errBox.classList.remove('hidden');
+      }
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      const errBox = document.getElementById('loginError');
+      if (errBox) {
+        errBox.textContent = 'Promise Error: ' + (ev.reason?.message || ev.reason || 'unknown');
+        errBox.classList.remove('hidden');
+      }
+    });
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
