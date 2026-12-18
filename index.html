@@ -7,7 +7,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com">
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(val) {
+      return escapeHtml(val).replace(/`/g, '&#96;');
+    }
+</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
@@ -347,7 +360,7 @@
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-bold text-stone-800">${slot.label}</span>
+              <span class="text-sm font-bold text-stone-800">${escapeHtml(slot.label)}</span>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isReq ? 'bg-amber-100 text-amber-800' : 'bg-stone-200 text-stone-600'}">
                 ${isReq ? 'Wajib' : 'Opsional'}
               </span>
@@ -355,7 +368,7 @@
             <p id="meta_${slot.key}" class="text-[11px] text-stone-500 mt-1">Pilih foto dari galeri atau kamera</p>
           </div>
           <div>
-            <img id="prev_${slot.key}" alt="Preview ${slot.label}" class="hidden w-full h-36 object-cover rounded-xl mb-2.5 border border-stone-200 bg-white">
+            <img id="prev_${slot.key}" alt="Preview ${escapeAttr(slot.label)}" class="hidden w-full h-36 object-cover rounded-xl mb-2.5 border border-stone-200 bg-white">
             <label id="pickBtn_${slot.key}" class="w-full inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-800 hover:bg-stone-100 cursor-pointer transition">
               <span>📷 Pilih / Ambil Foto</span>
               <input type="file" accept="image/*" data-slot="${slot.key}" data-col="${slot.col}" ${isReq ? 'data-required="1"' : ''} class="hidden photo-input">
@@ -496,7 +509,7 @@
         document.getElementById('closedState').classList.remove('hidden');
         if (job.link_maps) {
           const cMap = document.getElementById('closedMapsLink');
-          cMap.href = job.link_maps;
+          const safeMap = safeHttpUrl(job.link_maps); if (!safeMap) return; cMap.href = safeMap;
           cMap.classList.remove('hidden');
         }
         return;
@@ -517,16 +530,16 @@
 
       const chipWrap = document.getElementById('infoChips');
       chipWrap.innerHTML = chips.map(c =>
-        `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stone-100 text-stone-600">${c}</span>`
+        `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stone-100 text-stone-600">${escapeHtml(c)}</span>`
       ).join('');
 
-      document.getElementById('infoKetentuan').innerHTML = splitLines(job.ketentuan_list).map(i => `<li>${i}</li>`).join('');
-      document.getElementById('infoKerja').innerHTML = splitLines(job.info_kerja).map(i => `<li>${i}</li>`).join('');
-      document.getElementById('infoCatatan').innerHTML = splitLines(job.catatan_pelamar).map(i => `<li>${i}</li>`).join('');
+      document.getElementById('infoKetentuan').innerHTML = splitLines(job.ketentuan_list).map(i => `<li>${escapeHtml(i)}</li>`).join('');
+      document.getElementById('infoKerja').innerHTML = splitLines(job.info_kerja).map(i => `<li>${escapeHtml(i)}</li>`).join('');
+      document.getElementById('infoCatatan').innerHTML = splitLines(job.catatan_pelamar).map(i => `<li>${escapeHtml(i)}</li>`).join('');
 
       if (job.link_maps) {
         document.getElementById('mapsWrap').classList.remove('hidden');
-        document.getElementById('infoMapsLink').href = job.link_maps;
+        const safeMap = safeHttpUrl(job.link_maps); if (safeMap) document.getElementById('infoMapsLink').href = safeMap;
       }
 
       // Atur input gender
@@ -548,7 +561,7 @@
       if (job.tampilkan_penempatan && penOptions.length > 0) {
         penWrap.classList.remove('hidden');
         penSelect.required = true;
-        penSelect.innerHTML = `<option value="">Pilih penempatan</option>` + penOptions.map(o => `<option value="${o}">${o}</option>`).join('');
+        penSelect.innerHTML = `<option value="">Pilih penempatan</option>` + penOptions.map(o => `<option value="${escapeAttr(o)}">${escapeHtml(o)}</option>`).join('');
       } else {
         penWrap.classList.add('hidden');
         penSelect.required = false;
