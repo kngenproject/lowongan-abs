@@ -421,7 +421,30 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqc2lxcGh1bWNqbm9ja3FvaWNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODY4NjMsImV4cCI6MjExMzA2Mjg2M30.jOAzwctcWDH7MEjQOERkJ2MOTcpe9Ikoh_1aqrcXdNs';
     const STORAGE_BUCKET = 'berkas-pelamar';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sbStorage = (() => {
+      try {
+        const k = '__sb_test__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        return localStorage;
+      } catch (_e) {
+        const mem = {};
+        return {
+          getItem: (k) => (k in mem ? mem[k] : null),
+          setItem: (k, v) => { mem[k] = String(v); },
+          removeItem: (k) => { delete mem[k]; }
+        };
+      }
+    })();
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storage: sbStorage
+      }
+    });
 
     let allJobs = [];
     let allApplicants = [];
@@ -1054,17 +1077,39 @@
     });
     document.getElementById('dVerifNote')?.addEventListener('input', persistCurrentVerification);
 
-    sb.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('dashboardScreen').classList.remove('hidden');
-        document.getElementById('adminEmailLabel').textContent = session.user.email || '';
+    async function showDashboardForUser(user) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('dashboardScreen').classList.remove('hidden');
+      document.getElementById('adminEmailLabel').textContent = user?.email || '';
+      try {
         await loadDashboardData();
-      } else {
+      } catch (err) {
+        console.error('loadDashboardData error:', err);
+        const errBox = document.getElementById('loginError');
+        if (errBox) {
+          errBox.textContent = 'Login berhasil, tetapi gagal memuat data dashboard: ' + (err?.message || err);
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        await showDashboardForUser(session.user);
+      } else if (event === 'SIGNED_OUT') {
         document.getElementById('dashboardScreen').classList.add('hidden');
         document.getElementById('loginScreen').classList.remove('hidden');
       }
     });
+
+    (async () => {
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          await showDashboardForUser(data.session.user);
+        }
+      } catch (_e) {}
+    })();
   </script>
 </body>
 </html>
