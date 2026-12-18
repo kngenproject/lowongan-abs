@@ -279,6 +279,15 @@
     let activeJob = null;
     const compressedFiles = {}; // { key: File }
 
+    function safeHttpUrl(url) {
+      try {
+        const u = new URL(String(url || ''));
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch (_e) {
+        return '';
+      }
+    }
+
     function normalizePhone(raw) {
       let digits = String(raw || '').replace(/\D/g, '');
       if (!digits) return '';
@@ -756,6 +765,10 @@
         .limit(1);
 
       if (error || !jobs || jobs.length === 0) {
+        if (error) console.error('Gagal memuat lowongan:', error);
+        const pill = document.getElementById('statusPill');
+        pill.textContent = 'Ditutup';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-stone-200 text-stone-700';
         document.getElementById('headerUsaha').textContent = 'Info Lowongan';
         document.getElementById('closedState').classList.remove('hidden');
         return;
